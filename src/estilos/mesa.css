@@ -383,103 +383,6 @@
   width: 100%;
 }
 
-/* Lobby: menú de juegos */
-
-.juegos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: var(--espacio-2);
-  margin-bottom: var(--espacio-5);
-}
-
-.juego {
-  display: grid;
-  align-content: start;
-  gap: var(--espacio-1);
-  padding: var(--espacio-2) var(--espacio-3);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-boton);
-}
-
-.juego:has(.juego-elegir) {
-  padding: 0;
-}
-
-.juego-elegir {
-  display: grid;
-  align-content: start;
-  gap: var(--espacio-1);
-  width: 100%;
-  height: 100%;
-  padding: var(--espacio-2) var(--espacio-3);
-  background: none;
-  border: none;
-  border-radius: inherit;
-  text-align: left;
-}
-
-.juego:has(.juego-elegir):not(.elegido):hover {
-  border-color: var(--color-borde-claro);
-}
-
-.juego.elegido {
-  grid-column: 1 / -1;
-  background: var(--color-texto);
-  border-color: transparent;
-  color: var(--color-casi-negro);
-}
-
-.juego:not(.elegido) .juego-resumen {
-  display: none;
-}
-
-.juego-nombre {
-  font-family: var(--fuente-titulo);
-  font-weight: 900;
-  text-transform: uppercase;
-  line-height: 1.1;
-}
-
-.juego-resumen {
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.juego.elegido .juego-resumen {
-  font-size: var(--texto-cuerpo);
-}
-
-.ajustes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-4) var(--espacio-5);
-}
-
-.ajuste {
-  display: grid;
-  gap: var(--espacio-2);
-}
-
-.lobby-panel .ajustes {
-  display: grid;
-  gap: var(--espacio-3);
-}
-
-/* En el lobby la etiqueta va al lado de sus botones */
-.lobby-panel .ajuste {
-  grid-template-columns: 72px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--espacio-3);
-}
-
-.lobby-panel .acciones {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
-
-.lobby-panel .etiqueta {
-  color: var(--color-texto);
-}
-
 .lobby-panel .opcion {
   border-color: var(--color-borde-claro);
 }
@@ -493,7 +396,13 @@
 }
 
 .lobby-panel .jugadores {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--espacio-1);
+}
+
+.lobby-panel .jugadores li {
+  min-height: 44px;
+  padding-block: 2px;
 }
 
 .jugadores li .pareja {
@@ -613,8 +522,17 @@
   gap: var(--espacio-6);
 }
 
+.proyector-cabeza .marca {
+  flex: none;
+}
+
+.proyector-cabeza .marcador {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
 .proyector-cabeza [data-region='marcador'] {
-  flex: 0 1 720px;
+  flex: 1 1 0;
+  max-width: 720px;
 }
 
 .marca-sala {
@@ -976,9 +894,26 @@
   }
 }
 
+@media (max-width: 900px) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .lobby-sala .titulo {
+    font-size: min(var(--texto-display), (100vw - 112px) / 5.8);
+  }
+}
+
+@media (max-width: 520px) {
+  .lobby-codigo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-height: 800px) {
+
   .proyector-mesa {
-    padding: var(--espacio-4);
     gap: var(--espacio-3);
   }
 
@@ -1144,4 +1079,75 @@
   padding-left: var(--espacio-4);
   list-style: disc;
   color: var(--color-tenue);
+}
+
+/* Grupos de ajustes: título arriba y tantos por fila como quepan */
+.lobby-panel .ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4) var(--espacio-5);
+  margin-block: 0;
+}
+
+.lobby-panel .ajuste {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.ajuste .subtitulo {
+  margin-bottom: 0;
+}
+
+/* El botón de sonido de la sala mide lo mismo en todos los juegos */
+.lobby .icono-solo {
+  width: 72px;
+}
+
+/* Sala en computadora: la tarjeta de jugadores cabe siempre; si falta lugar, la lista se recorre por dentro */
+@media (min-width: 901px) {
+  .lobby-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 152px);
+    overflow-y: auto;
+  }
+
+  .lobby-panel > * {
+    flex: none;
+  }
+
+  .lobby-panel > [data-region='jugadores'] {
+    flex: 0 1 auto;
+    overflow-y: auto;
+  }
+
+  .lobby-panel > [data-region='jugadores']:has(li:nth-child(4)) {
+    min-height: 104px;
+  }
+}
+
+/* Pantallas bajas: menos aire para que todo quepa sin bajar la página */
+@media (min-width: 901px) and (max-height: 900px) {
+  .lobby {
+    gap: var(--espacio-5);
+    padding-block: var(--espacio-4);
+  }
+
+  .lobby-sala,
+  .lobby-panel {
+    padding: var(--espacio-5);
+  }
+
+  .lobby-panel {
+    gap: var(--espacio-3);
+    max-height: calc(100dvh - 128px);
+  }
+
+  .lobby-panel .subtitulo {
+    margin-bottom: 0;
+  }
+
+  .lobby-panel .ajustes {
+    margin-block: 0;
+  }
 }

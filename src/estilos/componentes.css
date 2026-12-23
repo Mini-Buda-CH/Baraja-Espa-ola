@@ -140,6 +140,17 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* "ESPAÑOLA" mide 5.5 veces la letra: así cabe entera en la columna */
+.inicio .titulo {
+  font-size: min(var(--texto-display), 82px, (100vw - 2 * var(--espacio-5)) / 5.8);
+}
+
+/* Aire para que la tilde de la Ñ no toque el renglón de arriba */
+.inicio .titulo,
+.lobby-sala .titulo {
+  line-height: 1.05;
+}
+
 .inicio .logo {
   width: 72px;
   height: 72px;
@@ -184,6 +195,10 @@ input {
   /* Se ve como la clave de la pantalla aunque se escriba en minúsculas */
   text-transform: uppercase;
   letter-spacing: 0.12em;
+}
+
+input::placeholder {
+  color: var(--color-apagado);
 }
 
 /* Separa unirse de crear: son dos caminos distintos */
@@ -232,7 +247,6 @@ input {
   height: 40px;
 }
 
-
 .monitor {
   width: min(100% - 2 * var(--espacio-5), var(--ancho-max));
   min-height: 100dvh;
@@ -280,12 +294,6 @@ input {
   height: 72px;
 }
 
-/* La lista crece por dentro para que los botones queden siempre a la vista */
-.lobby-panel [data-region='jugadores'] {
-  max-height: clamp(104px, 100dvh - 600px, 40dvh);
-  overflow-y: auto;
-}
-
 .qr svg {
   width: min(320px, 100%);
   height: auto;
@@ -313,7 +321,8 @@ input {
 .lobby-panel {
   align-self: start;
   display: grid;
-  gap: var(--espacio-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-3);
   align-content: start;
   padding: var(--espacio-6);
   background: var(--degradado-morado);
@@ -363,7 +372,6 @@ input {
   background: var(--color-ficha);
 }
 
-
 .jugadores .nombre {
   min-width: 0;
   overflow: hidden;
@@ -371,11 +379,9 @@ input {
   white-space: nowrap;
 }
 
-
 /* Etiqueta roja con texto blanco: el rojo sobre fondo oscuro no pasa AA */
 
 /* Monitor durante la partida */
-
 
 .tarjeta {
   display: grid;

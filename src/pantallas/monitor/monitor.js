@@ -18,35 +18,14 @@ const TEXTOS_MODO = {
   parejas: 'Parejas',
 };
 
-// Los juegos se eligen tocando su tarjeta; el elegido va primero
-function menuJuegos(estado) {
-  const orden = [...JUEGOS].sort((a, b) => (b.clave === estado.juego) - (a.clave === estado.juego));
-
-  const tarjetas = orden.map((juego) => {
-    const elegido = juego.clave === estado.juego;
-    const clases = `juego ${elegido ? 'elegido' : ''}`;
-
-    return `
-      <li class="${clases}">
-        <button class="juego-elegir" data-accion="configurar" data-campo="juego" data-valor="${juego.clave}" aria-pressed="${elegido}">
-          <span class="juego-nombre">${esc(juego.nombre)}</span>
-          <span class="juego-resumen">${esc(juego.resumen)}</span>
-        </button>
-      </li>
-    `;
-  });
-
-  return `<ul class="juegos" aria-label="Juegos">${tarjetas.join('')}</ul>`;
-}
-
 function grupo(titulo, campo, opciones) {
-  const botones = opciones.map(({ valor, texto, activo, apagado }) => `
-    <button class="opcion" data-accion="configurar" data-campo="${campo}" data-valor="${valor}" aria-pressed="${activo}" ${apagado ? 'disabled' : ''}>${texto}</button>
+  const botones = opciones.map(({ valor, texto, detalle, activo, apagado }) => `
+    <button class="opcion" data-accion="configurar" data-campo="${campo}" data-valor="${valor}" aria-pressed="${activo}" ${detalle ? `title="${esc(detalle)}"` : ''} ${apagado ? 'disabled' : ''}>${texto}</button>
   `);
 
   return `
     <div class="ajuste">
-      <p class="etiqueta">${titulo}</p>
+      <h2 class="subtitulo">${titulo}</h2>
       <div class="grupo" role="group" aria-label="${titulo}">${botones.join('')}</div>
     </div>
   `;
@@ -56,6 +35,13 @@ function grupo(titulo, campo, opciones) {
 function ajustes(config) {
   const juego = buscarJuego(config.juego);
   const modos = juego.modos;
+
+  const juegos = JUEGOS.map(({ clave, nombre, resumen }) => ({
+    valor: clave,
+    texto: nombre,
+    detalle: resumen,
+    activo: config.juego === clave,
+  }));
 
   const modo = Object.keys(TEXTOS_MODO).map((valor) => ({
     valor,
@@ -70,16 +56,16 @@ function ajustes(config) {
     activo: config.meta === valor,
   }));
 
-  return `${grupo('Modo', 'modo', modo)}${grupo('Partida', 'meta', meta)}`;
+  return `${grupo('Juego', 'juego', juegos)}${grupo('Modo', 'modo', modo)}${grupo('Partida', 'meta', meta)}`;
 }
 
 function botonIniciar(estado) {
   const validos = jugadoresValidos(estado.config);
   const listo = validos.includes(estado.jugadores.length);
-  const texto = listo ? 'Empezar' : `Se necesitan ${textoJugadores(validos)}`;
+  const texto = listo ? 'Iniciar partida' : `Se necesitan ${textoJugadores(validos)} jugadores`;
 
   return `
-    <button class="fantasma grande" data-accion="abrirProyector" title="Abrir el proyector en otra ventana">${icono('proyector')}Proyector</button>
+    <button class="fantasma grande proyector" data-accion="abrirProyector" title="Abrir el proyector en otra ventana">${icono('proyector')}Proyector</button>
     <button class="primario grande" data-accion="iniciar" ${listo ? '' : 'disabled'}>${texto}</button>
   `;
 }
@@ -127,8 +113,6 @@ function lobby(raiz, ctx) {
         </div>
       </section>
       <section class="lobby-panel">
-        <h2 class="subtitulo">Juego</h2>
-        <div data-region="juegos"></div>
         <h2 class="subtitulo" data-region="titulo-jugadores"></h2>
         <p class="tenue" data-region="ayuda"></p>
         <div data-region="jugadores"></div>
@@ -140,12 +124,11 @@ function lobby(raiz, ctx) {
 
   const ayuda = estado.config.modo === 'parejas'
     ? 'Asientos 1 y 3 contra 2 y 4. Usa las flechas para armar las parejas.'
-    : `Cada quien juega solo, con ${textoJugadores(jugadoresValidos(estado.config))} jugadores. Las flechas cambian el orden de la mesa.`;
+    : `Con ${textoJugadores(jugadoresValidos(estado.config))} jugadores. Las flechas cambian el orden de la mesa.`;
 
   pintar(region(raiz, 'mandos'), mandos(estado));
   pintar(region(raiz, 'qr'), ctx.qr);
   pintar(region(raiz, 'codigo'), `<span>${esc(estado.codigo)}</span><small>${esc(ctx.urlUnirse)}</small>`);
-  pintar(region(raiz, 'juegos'), menuJuegos(estado));
   pintar(region(raiz, 'titulo-jugadores'), `Jugadores (${estado.jugadores.length}/${MAX_JUGADORES})`);
   pintar(region(raiz, 'ayuda'), ayuda);
   pintar(region(raiz, 'jugadores'), listaJugadores(estado, true));

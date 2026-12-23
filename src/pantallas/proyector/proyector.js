@@ -5,11 +5,11 @@ import { buscarJuego } from '../../juegos/catalogo.js';
 import { podio } from '../../juegos/vistas.js';
 import { VISTAS, listaJugadores } from '../monitor/comun.js';
 
-function marca(estado, extra = '') {
+function marca(extra = '') {
   return `
     <header class="marca">
       ${logo()}
-      <p class="marca-nombre">${esc(buscarJuego(estado.juego).nombre)}</p>
+      <p class="marca-nombre">Baraja española</p>
       ${extra}
     </header>
   `;
@@ -20,7 +20,7 @@ function sala(raiz, ctx) {
 
   esqueleto(raiz, `proyector-sala-${estado.juego}`, `
     <main class="proyectar">
-      ${marca(estado)}
+      ${marca()}
       <div class="qr" data-region="qr"></div>
       <section class="proyectar-texto">
         <h1 class="titulo">Siéntate a la mesa</h1>
@@ -45,7 +45,7 @@ function mesa(raiz, ctx) {
   esqueleto(raiz, `proyector-mesa-${estado.juego}-${estado.jugadores.length}`, `
     <main class="proyector-mesa" data-asientos="${estado.jugadores.length}" data-juego="${estado.juego}">
       <div class="proyector-cabeza">
-        ${marca(estado, '<p class="marca-sala" data-region="sala"></p>')}
+        ${marca('<p class="marca-sala" data-region="sala"></p>')}
         <div data-region="marcador"></div>
       </div>
       <section class="pano">
@@ -63,7 +63,7 @@ function mesa(raiz, ctx) {
 
   const asientos = estado.jugadores.map((_, i) => vista.asiento(estado, i));
 
-  pintar(region(raiz, 'sala'), `Sala ${esc(estado.codigo)}`);
+  pintar(region(raiz, 'sala'), `Sala ${esc(estado.codigo)} · ${esc(buscarJuego(estado.juego).nombre)}`);
   pintar(region(raiz, 'marcador'), vista.marcador(estado));
   pintar(region(raiz, 'asientos'), asientos.join(''));
   pintar(region(raiz, 'centro'), vista.centro(estado));
@@ -76,7 +76,7 @@ function mesa(raiz, ctx) {
 function cierre(raiz, ctx) {
   esqueleto(raiz, 'proyector-cierre', `
     <main class="proyectar cierre">
-      ${marca(ctx.estado)}
+      ${marca()}
       <section class="tarjeta resultado-final">
         <h1 class="titulo">Fin de la partida</h1>
         <div data-region="podio"></div>
